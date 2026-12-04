@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use Illuminate\Http\Request;
+use App\Models\Borrowing;
 
 class BorrowingController extends Controller
 {
@@ -44,8 +45,32 @@ class BorrowingController extends Controller
 
         $book->decrement('copies_available');
 
-        // Change this to borrowings.index on Day 5, once that page exists
-        return redirect()->route('books.index')
-            ->with('success', 'Book borrowed successfully.');
+        return redirect()->route('borrowings.index')
+    ->with('success', 'Book borrowed successfully.');
     }
+    public function index()
+{
+    // with('book') loads all the books in one query instead of one per row
+    $borrowings = Borrowing::with('book')
+        ->latest('borrowed_at')
+        ->latest('id')
+        ->get();
+
+    return view('borrowings.index', compact('borrowings'));
+}
+
+    public function returnBook(Borrowing $borrowing)
+{
+    // Business Rule #5
+    if ($borrowing->returned_at) {
+        return redirect()->route('borrowings.index')
+            ->with('error', 'This book has already been returned.');
+    }
+
+    $borrowing->update(['returned_at' => today()]);
+    $borrowing->book->increment('copies_available');
+
+    return redirect()->route('borrowings.index')
+        ->with('success', 'Book returned successfully.');
+}
 }

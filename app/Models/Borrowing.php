@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class Borrowing extends Model
 {
-    /** @use HasFactory<\Database\Factories\BorrowingFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -24,6 +23,11 @@ class Borrowing extends Model
     'due_date'    => 'date',
     'returned_at' => 'date',
 ];
+
+public function book()
+{
+     return $this->belongsTo(Book::class);
+}
 
     public function getStatusAttribute()
 {

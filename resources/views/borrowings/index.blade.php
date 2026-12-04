@@ -6,6 +6,17 @@
     <a href="{{ route('borrowings.create') }}" class="btn btn-primary">Borrow a Book</a>
 </div>
 
+<div class="btn-group mb-3">
+    <a href="{{ route('borrowings.index') }}"
+       class="btn btn-outline-dark {{ $status === 'all' ? 'active' : '' }}">All</a>
+    <a href="{{ route('borrowings.index', ['status' => 'borrowed']) }}"
+       class="btn btn-outline-dark {{ $status === 'borrowed' ? 'active' : '' }}">Borrowed</a>
+    <a href="{{ route('borrowings.index', ['status' => 'overdue']) }}"
+       class="btn btn-outline-dark {{ $status === 'overdue' ? 'active' : '' }}">Overdue</a>
+    <a href="{{ route('borrowings.index', ['status' => 'returned']) }}"
+       class="btn btn-outline-dark {{ $status === 'returned' ? 'active' : '' }}">Returned</a>
+</div>
+
 <table class="table table-bordered bg-white">
     <thead class="table-dark">
         <tr>

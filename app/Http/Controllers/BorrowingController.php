@@ -48,15 +48,27 @@ class BorrowingController extends Controller
         return redirect()->route('borrowings.index')
     ->with('success', 'Book borrowed successfully.');
     }
-    public function index()
+    public function index(Request $request)
 {
-    // with('book') loads all the books in one query instead of one per row
-    $borrowings = Borrowing::with('book')
-        ->latest('borrowed_at')
-        ->latest('id')
-        ->get();
+    $status = $request->query('status', 'all');
 
-    return view('borrowings.index', compact('borrowings'));
+    $query = Borrowing::with('book')
+        ->latest('borrowed_at')
+        ->latest('id');
+
+    if ($status === 'borrowed') {
+        // not returned and the due date has not passed
+        $query->whereNull('returned_at')->where('due_date', '>=', today());
+    } elseif ($status === 'overdue') {
+        // not returned and the due date has passed
+        $query->whereNull('returned_at')->where('due_date', '<', today());
+    } elseif ($status === 'returned') {
+        $query->whereNotNull('returned_at');
+    }
+
+    $borrowings = $query->get();
+
+    return view('borrowings.index', compact('borrowings', 'status'));
 }
 
     public function returnBook(Borrowing $borrowing)

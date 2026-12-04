@@ -20,13 +20,16 @@ class Borrowing extends Model
     ];
 
     protected $casts = [
-        'borrowed_at' => 'date',
-        'due_date' => 'date',
-        'returned_at' => 'date',
-    ];
+    'borrowed_at' => 'date',
+    'due_date'    => 'date',
+    'returned_at' => 'date',
+];
 
-    public function book()
-    {
-        return $this->belongsTo(Book::class);
+    public function getStatusAttribute()
+{
+    if ($this->returned_at) {
+        return 'Returned';
     }
+    return $this->due_date->lt(today()) ? 'Overdue' : 'Borrowed';
+}
 }
